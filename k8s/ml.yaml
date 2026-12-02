@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campusconnect-ml
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: campusconnect-ml
+  template:
+    metadata:
+      labels:
+        app: campusconnect-ml
+    spec:
+      containers:
+        - name: ml
+          image: campus-connect-ml:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MODEL_VERSION
+              value: v1
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: campusconnect-ml
+spec:
+  selector:
+    app: campusconnect-ml
+  ports:
+    - port: 8000
+      targetPort: 8000
+  type: ClusterIP
